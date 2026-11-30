@@ -31,13 +31,9 @@ Do NOT read all files upfront. Use Grep and Glob first to narrow down which file
 
 ## Exploration strategy
 
-Build understanding incrementally:
-1. Use Grep to find entry points (function definitions, import statements)
-2. Use Read to examine the specific files Grep identified
-3. Follow imports and function calls to trace data flow across modules
-4. When a function is re-exported through a wrapper module (e.g., utils.py imports from models.py and re-exports), identify ALL exported names in the wrapper, then search for each name across the codebase to find the actual callers
-
 {explore_guidance}
+
+
 ## Scratchpad — previous findings
 
 <scratchpad>
