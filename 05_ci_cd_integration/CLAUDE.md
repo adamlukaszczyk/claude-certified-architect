@@ -40,3 +40,16 @@ When reviewing code, focus on:
 Do not flag:
 - Minor style preferences that do not affect correctness
 - Missing type hints unless they mask a bug
+
+### Existing test coverage
+
+The following test files already exist. When generating
+new tests, do NOT suggest tests for scenarios already
+covered:
+
+- `pr_files/test_utils.py` covers:
+  - `validate_email`: valid format, missing @, missing
+    domain, empty string
+  - `format_currency`: positive amount, zero, None
+  - `truncate_string`: short string, long string, empty
+    string, exact length
