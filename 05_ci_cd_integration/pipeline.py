@@ -6,6 +6,7 @@ import subprocess
 import sys
 from datetime import datetime
 
+from dotenv import load_dotenv
 from rich.console import Console
 
 from config import (
@@ -13,6 +14,10 @@ from config import (
     PR_FILES_DIR, SCHEMA_PATH, PROMPT_PATH,
     INTEGRATION_PROMPT_PATH, OUTPUT_DIR,
 )
+
+# Child processes inherit os.environ, so the claude CLI sees ANTHROPIC_API_KEY
+lab_env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+load_dotenv(lab_env_path)
 
 console = Console()
 
@@ -86,6 +91,30 @@ def build_review_prompt(files_content):
     return prompt
 
 
+def extract_error_message(stdout, stderr):
+    """Get the most useful error text from a failed claude invocation.
+
+    With --output-format json, the CLI reports failures on stdout as a JSON
+    envelope (is_error=true, message in "result"), leaving stderr empty.
+    """
+    stderr_text = stderr.strip()
+    if stderr_text:
+        return stderr_text
+
+    try:
+        data = json.loads(stdout)
+    except json.JSONDecodeError:
+        data = None
+
+    if isinstance(data, dict) and data.get("is_error"):
+        message = str(data.get("result", ""))
+        if message:
+            return message
+
+    fallback = stdout.strip()
+    return fallback
+
+
 def run_claude_review(prompt):
     """Run Claude Code in non-interactive mode with -p flag.
 
@@ -124,13 +153,18 @@ def run_claude_review(prompt):
         return None
 
     if result.returncode != 0:
-        stderr = result.stderr.strip()
-        if "credit" in stderr.lower() or "balance" in stderr.lower():
+        error_text = extract_error_message(result.stdout, result.stderr)
+        error_lower = error_text.lower()
+        if "not logged in" in error_lower or "/login" in error_lower:
+            print(f"{RED}Claude Code is not authenticated.{RESET}")
+            print(f"{DIM}Run `claude` and use /login, or set "
+                  f"ANTHROPIC_API_KEY.{RESET}")
+        elif "credit" in error_lower or "balance" in error_lower:
             print(f"{RED}API credit balance is too low.{RESET}")
             print(f"{DIM}Check: https://console.anthropic.com{RESET}")
         else:
             print(f"{RED}Claude Code returned error:{RESET}")
-            print(f"{DIM}{stderr[:500]}{RESET}")
+            print(f"{DIM}{error_text[:500]}{RESET}")
         return None
 
     review = parse_review_output(result.stdout)
