@@ -21,16 +21,16 @@ extract_invoice_schema = {
         "type": "object",
         "properties": {
             "invoice_number": {
-                "type": "string",
-                "description": "Invoice number or identifier exactly as shown on the document.",
+                "type": ["string", "null"],
+                "description": "Invoice number or identifier exactly as shown on the document. Null if not present.",
             },
             "vendor_name": {
                 "type": "string",
                 "description": "Vendor or supplier company name.",
             },
             "vendor_address": {
-                "type": "string",
-                "description": "Vendor street address, single-line with comma separators.",
+                "type": ["string", "null"],
+                "description": "Vendor street address, single-line with comma separators. Null if not present.",
             },
             "vendor_phone": {
                 "type": ["string", "null"],
@@ -41,8 +41,8 @@ extract_invoice_schema = {
                 "description": "Customer or buyer name.",
             },
             "invoice_date": {
-                "type": "string",
-                "description": "Invoice date normalized to YYYY-MM-DD format.",
+                "type": ["string", "null"],
+                "description": "Invoice date normalized to YYYY-MM-DD format. Null if not present.",
             },
             "due_date": {
                 "type": ["string", "null"],
@@ -52,7 +52,7 @@ extract_invoice_schema = {
                 "type": ["string", "null"],
                 "description": "Purchase order number. Null if not referenced.",
             },
-            # TODO (Step 4): Replace the plain string type with an enum:
+            # (Step 4): Replace the plain string type with an enum:
             #   "type": "string",
             #   "enum": ["net_15", "net_30", "net_45", "net_60",
             #            "due_on_receipt", "unclear"]
@@ -60,6 +60,8 @@ extract_invoice_schema = {
             #   external agreements.
             "payment_terms": {
                 "type": "string",
+                "enum": ["net_15", "net_30", "net_45", "net_60",
+                        "due_on_receipt", "unclear"],
                 "description": "Payment terms. Use 'unclear' if ambiguous.",
             },
             "currency": {
@@ -112,42 +114,37 @@ extract_invoice_schema = {
                 "type": "number",
                 "description": "Total amount exactly as stated on the invoice.",
             },
-            # TODO (Step 5): Add a calculated_total field here:
-            #   "calculated_total": {
-            #       "type": "number",
-            #       "description": "Sum of line item amounts plus tax. Computed by "
-            #                      "you independently of the stated total.",
-            #   },
+            # (Step 5): Add a calculated_total field here:
+            "calculated_total": {
+                "type": "number",
+                "description": "Sum of line item amounts plus tax. Computed by "
+                                "you independently of the stated total.",
+            },
 
-            # TODO (Step 5): Add a conflict_detected field here:
-            #   "conflict_detected": {
-            #       "type": "boolean",
-            #       "description": "True when calculated_total differs from stated_total.",
-            #   },
+            # (Step 5): Add a conflict_detected field here:
+            "conflict_detected": {
+                "type": "boolean",
+                "description": "True when calculated_total differs from stated_total.",
+            },
 
-            # TODO (Step 4): Replace the plain string with an object that uses
+            # (Step 4): Replace the plain string with an object that uses
             #   an enum plus a detail field:
-            #   "category": {
-            #       "type": "object",
-            #       "properties": {
-            #           "value": {
-            #               "type": "string",
-            #               "enum": ["consulting", "office_supplies",
-            #                        "technology", "maintenance", "travel",
-            #                        "utilities", "other"],
-            #               "description": "Best-fit category for this invoice.",
-            #           },
-            #           "detail": {
-            #               "type": ["string", "null"],
-            #               "description": "Explanation when value is 'other'. Null otherwise.",
-            #           },
-            #       },
-            #       "required": ["value"],
-            #   },
             "category": {
-                "type": "string",
-                "description": "Invoice category (e.g., consulting, office_supplies, "
-                "technology, maintenance, travel, utilities).",
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string",
+                        "enum": ["consulting", "office_supplies",
+                                "technology", "maintenance", "travel",
+                                "utilities", "other"],
+                        "description": "Best-fit category for this invoice.",
+                    },
+                    "detail": {
+                        "type": ["string", "null"],
+                        "description": "Explanation when value is 'other'. Null otherwise.",
+                    },
+                },
+                "required": ["value"],
             },
             # TODO (Step 9): Add a confidence object here:
             #   "confidence": {
@@ -178,6 +175,8 @@ extract_invoice_schema = {
             "line_items",
             "stated_total",
             "category",
+            "calculated_total", 
+            "conflict_detected"
         ],
     },
 }
