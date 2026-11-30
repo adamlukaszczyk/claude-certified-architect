@@ -53,24 +53,22 @@ def load_invoice(filename):
 
 def format_few_shot_examples(examples):
     """Format few-shot examples for the {few_shot_examples} template variable."""
-    # TODO (Step 7): Format each example as a numbered block showing the
+    # (Step 7): Format each example as a numbered block showing the
     #   invoice text and the correct extraction JSON. Return the formatted
     #   string. Here is the pattern:
     #
-    #   formatted = []
-    #   for i, ex in enumerate(examples, 1):
-    #       extraction_json = json.dumps(ex["extraction"], indent=2)
-    #       block = (
-    #           f"<example>\n"
-    #           f"<invoice>\n{ex['document']}\n</invoice>\n"
-    #           f"<correct_extraction>\n{extraction_json}\n</correct_extraction>\n"
-    #           f"</example>"
-    #       )
-    #       formatted.append(block)
-    #   result = "\n\n".join(formatted)
-    #   return result
-    return "No examples provided."
-
+    formatted = []
+    for i, ex in enumerate(examples, 1):
+        extraction_json = json.dumps(ex["extraction"], indent=2)
+        block = (
+            f"<example>\n"
+            f"<invoice>\n{ex['document']}\n</invoice>\n"
+            f"<correct_extraction>\n{extraction_json}\n</correct_extraction>\n"
+            f"</example>"
+        )
+        formatted.append(block)
+    result = "\n\n".join(formatted)
+    return result
 
 # --- Extraction [Task 4.3] ---
 
@@ -227,19 +225,19 @@ def retry_with_feedback(client, invoice_text, extraction, errors, system_prompt)
 
 def classify_review_need(extraction):
     """Route an extraction to auto_approve, spot_check, or human_review."""
-    # TODO (Step 9): Implement confidence-based routing.
+    # (Step 9): Implement confidence-based routing.
     #
-    #   confidence = extraction.get("confidence", {})
-    #   overall = confidence.get("overall", "low")
-    #   flags = confidence.get("flags", [])
-    #
-    #   if overall == "high" and not flags:
-    #       return "auto_approve"
-    #   elif overall == "low" or len(flags) >= 3:
-    #       return "human_review"
-    #   else:
-    #       return "spot_check"
-    return "auto_approve"
+    confidence = extraction.get("confidence", {})
+    overall = confidence.get("overall", "low")
+    flags = confidence.get("flags", [])
+
+    if overall == "high" and not flags:
+        return "auto_approve"
+    elif overall == "low" or len(flags) >= 3:
+        return "human_review"
+    else:
+        return "spot_check"
+
 
 
 # --- Pipeline ---

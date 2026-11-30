@@ -146,23 +146,23 @@ extract_invoice_schema = {
                 },
                 "required": ["value"],
             },
-            # TODO (Step 9): Add a confidence object here:
-            #   "confidence": {
-            #       "type": "object",
-            #       "properties": {
-            #           "overall": {
-            #               "type": "string",
-            #               "enum": ["high", "medium", "low"],
-            #               "description": "Overall extraction confidence.",
-            #           },
-            #           "flags": {
-            #               "type": "array",
-            #               "items": {"type": "string"},
-            #               "description": "List of fields or issues with reduced confidence.",
-            #           },
-            #       },
-            #       "required": ["overall", "flags"],
-            #   },
+            # (Step 9): Add a confidence object here:
+            "confidence": {
+                "type": "object",
+                "properties": {
+                    "overall": {
+                        "type": "string",
+                        "enum": ["high", "medium", "low"],
+                        "description": "Overall extraction confidence.",
+                    },
+                    "flags": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "List of fields or issues with reduced confidence.",
+                    },
+                },
+                "required": ["overall", "flags"],
+            },
         },
         "required": [
             "invoice_number",
@@ -176,7 +176,8 @@ extract_invoice_schema = {
             "stated_total",
             "category",
             "calculated_total", 
-            "conflict_detected"
+            "conflict_detected",
+            "confidence"
         ],
     },
 }
